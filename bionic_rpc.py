@@ -49,7 +49,9 @@ MIN_UPDATE_INTERVAL = 5.0
 RECONNECT_INTERVAL = 10.0
 
 DEFAULT_CONFIG: Dict[str, Any] = {
-    "clientId": "",
+    # Shared "Bionic" Discord application (owner: VsatCS2) so users do not have
+    # to create an app or upload art. Override in config.json if you prefer.
+    "clientId": "1586167065859981385",
     "bionicHome": "",
     "pollSeconds": 4,
     "refreshSeconds": 300,

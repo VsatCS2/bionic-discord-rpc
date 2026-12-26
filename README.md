@@ -9,6 +9,10 @@ Shows what you are doing in **LM Studio Bionic** on your Discord profile, e.g.:
 
 ![Bionic Rich Presence card](assets/preview-card.png)
 
+**No Discord app to create, no image uploads.** By default the bridge uses the
+project's shared “Bionic” Discord application and its uploaded art, so setup is
+just “run the script”.
+
 The bridge reads the active session from Bionic's own local session databases
 (**read-only**) — no message content, no prompts, no file contents leave your
 machine. Only the session title, model name, context size, project name and
@@ -25,25 +29,29 @@ the most recently active chat.
 
 ---
 
-## 1. One-time setup: create a Discord application
+## 1. Setup
 
-Discord needs an "application" to attach the presence to. The application's
-name is what friends see in **Playing …**, so name it `Bionic`
-(or `LM Studio Bionic`).
+**No Discord developer setup.** The bridge uses the project's shared
+“Bionic” Discord application and its uploaded art, so you do **not** create an
+app, copy IDs, or upload images. You only need:
 
-1. Open <https://discord.com/developers/applications> → **New Application**.
-2. Name it `Bionic`, accept the terms, create it.
-3. On the **General Information** page, copy the **Application ID**
-   (a long number such as `1234567890123456789`).
-4. Paste it into `config.json` (the file is created with defaults the first
-   time you run the script, and is git-ignored):
+1. **Python 3.8+** — <https://www.python.org/downloads/> (on Windows, tick
+   “Add Python to PATH”).
+2. The **Discord desktop app** running and signed in.
+3. Discord → **User Settings → Activity Privacy → “Share your detected
+   activities with others”** enabled (needed for any Rich Presence; wording
+   varies by client version).
 
-   ```json
-   "clientId": "1234567890123456789",
-   ```
+### Optional: use your own Discord application
 
-5. Add the art (optional but recommended): in the application, open
-   **Rich Presence → Art Assets** and upload the three PNGs from
+Want a custom name/icon, or prefer not to use the shared app? Then:
+
+1. Open <https://discord.com/developers/applications> → **New Application**
+   (its name is what friends see in **Playing …**).
+2. On **General Information**, copy the **Application ID**.
+3. Set it in `config.json` (`"clientId": "…"`); the file is created on first
+   run and is git-ignored.
+4. In **Rich Presence → Art Assets**, upload the three PNGs from
    [`assets/`](assets) using these exact names:
 
    | File | Upload as | Used for |
@@ -52,13 +60,8 @@ name is what friends see in **Playing …**, so name it `Bionic`
    | `assets/cloud.png` | `cloud` | badge for cloud models |
    | `assets/local.png` | `local` | badge for local GGUF models |
 
-   These keys are already referenced in the default config. If you skip this
-   step the text, timer and button still work; Discord simply hides the
-   missing images. Regenerate the art with `python assets/make_icons.py`.
-
-Make sure Discord itself is allowed to show activity:
-**User Settings → Activity Privacy → “Share your detected activities with
-others”** (wording varies by version) must be enabled.
+   Missing art does not break anything — Discord simply hides those images.
+   Regenerate the art with `python assets/make_icons.py`.
 
 ## 2. Run it
 
@@ -67,8 +70,8 @@ python bionic_rpc.py --preview   :: see what would be shown, no Discord needed
 python bionic_rpc.py             :: run the bridge (keep it running)
 ```
 
-On first launch the script writes `config.json` with default settings and
-prints the setup steps if no application ID is configured.
+The first launch writes `config.json` with the shared application ID and
+default settings, so there is nothing to edit.
 
 Or double-click `start.bat` (console) / `start_hidden.vbs` (no console).
 `preview.bat` shows the current status once.
@@ -205,7 +208,8 @@ INFO  Presence -> 'Discord RPC for Bionic App Activity' | 'DeepSeek-V4.1-Flash �
 The bridge reads only session metadata (title, model, context estimate, project
 and first-message time) from Bionic's SQLite files, opened read-only. Nothing is
 sent anywhere except your local Discord client over its IPC pipe; there is no
-network server or telemetry. On Windows, when Chromium's accessibility tree is
+network server or telemetry. The default application ID is a public identifier
+(the project's shared Discord app); no data is sent to its owner. On Windows, when Chromium's accessibility tree is
 not already on, the bridge briefly flips the system screen-reader flag so the
 chat tab titles become readable, then restores it immediately. You can disable
 that path with `"trackFocusedChat": false`.
